@@ -185,7 +185,8 @@ export default function App() {
           <main className="main">
             {tab === 'today' && (
               <TodayTab profile={profile} schedule={schedule} logs={logs} states={states}
-                onLog={logSet} onStatus={setStatus} goSchedule={() => setTab('schedule')} />
+                onLog={logSet} onStatus={setStatus} goSchedule={() => setTab('schedule')}
+                goExercises={() => setTab('exercises')} />
             )}
             {tab === 'schedule' && (
               <ScheduleTab user={user} schedule={schedule} onSaved={(s) => { setSchedule(s); setNotice('Schedule saved.'); }} onNotice={setNotice} />
@@ -438,9 +439,10 @@ function ProfileForm({ user, initial, heading, submitLabel, onSaved, onNotice }:
 type LogFn = (exercise: Exercise, values: { amount: number; weightUsed: number | null }) => Promise<void>;
 type StatusFn = (exerciseId: string, status: ExerciseState['status']) => Promise<void>;
 
-function TodayTab({ profile, schedule, logs, states, onLog, onStatus, goSchedule }: {
+function TodayTab({ profile, schedule, logs, states, onLog, onStatus, goSchedule, goExercises }: {
   profile: Profile; schedule: Schedule | null; logs: WorkoutLog[];
-  states: Record<string, ExerciseState['status']>; onLog: LogFn; onStatus: StatusFn; goSchedule: () => void;
+  states: Record<string, ExerciseState['status']>; onLog: LogFn; onStatus: StatusFn;
+  goSchedule: () => void; goExercises: () => void;
 }) {
   const today = new Date().getDay();
   const session = schedule?.sessions.find((s) => s.day === today);
@@ -480,6 +482,11 @@ function TodayTab({ profile, schedule, logs, states, onLog, onStatus, goSchedule
           })}
         </section>
       )}
+      <section className="card">
+        <h3>Start a workout your way</h3>
+        <p className="muted">Today's session above is just a suggested selection. The full library has all {EXERCISES.length} exercises — pick any of them, any day, and log your sets.</p>
+        <button className="primary" onClick={goExercises}>Browse all {EXERCISES.length} exercises</button>
+      </section>
       {todayLogs.length > 0 && (
         <section className="card">
           <h3>Logged today ({todayLogs.length} sets)</h3>
@@ -571,6 +578,7 @@ function ExercisesTab({ profile, logs, states, onLog, onStatus }: {
   return (
     <div>
       <h2 className="page-title">Exercise library</h2>
+      <p className="muted">Showing {filtered.length} of {EXERCISES.length} exercises. Choose any exercise below to start logging your workout — use the group buttons or search to narrow it down.</p>
       <input className="search" placeholder="Search exercises…" value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className="chips">
         {['All', ...GROUPS].map((g) => (
